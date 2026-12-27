@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#180d18">
+<meta name="description" content="Маленькая роза, созданная из света и символов.">
+<meta name="robots" content="noindex,nofollow">
+<title>для тебя: — Bloom</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#170d17;color:#efccd7}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{min-height:100dvh;background:radial-gradient(ellipse at 50% 43%,#3a131e 0%,#25101b 37%,#180e18 74%,#130c15 100%)}
+.gift{position:relative;isolation:isolate;display:grid;grid-template-rows:minmax(64px,12%) minmax(0,1fr) minmax(135px,24%);height:100dvh;max-width:780px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:5px}
+.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#dc173010 0%,transparent 50%);animation:pulse 7s ease-in-out infinite}
+header{display:grid;place-items:center;align-content:start;padding-top:clamp(12px,2.6vh,28px)}
+h1{margin:0;font-size:clamp(21px,4.8vw,27px);font-weight:350;letter-spacing:.035em;line-height:1.4;color:#e5cbd2;text-shadow:0 0 24px #e293a370}
+.caret{display:inline-block;width:1px;height:1em;margin-left:3px;vertical-align:-.13em;background:#edd2da;animation:blink 1.05s steps(1) infinite}
+.stage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+#rose{display:block;width:100%;height:100%;position:absolute;inset:0}
+.terminal{min-height:0;border:1px solid #e6a9d31b;background:linear-gradient(160deg,#1b1720ed,#121217ef);border-radius:17px;overflow:hidden;box-shadow:0 8px 45px #05030638,inset 0 1px 0 #ffffff07;display:flex;flex-direction:column}
+.terminal-head{height:40px;flex:0 0 40px;display:flex;align-items:center;padding:0 12px;gap:12px;border-bottom:1px solid #ffffff08}
+.lights{display:flex;gap:5px}
+.lights i{width:10px;height:10px;border-radius:50%;background:#d86d68;box-shadow:0 0 6px #d86d6840}
+.lights i:nth-child(2){background:#dcad62;box-shadow:0 0 6px #dcad6240}.lights i:nth-child(3){background:#5da87d;box-shadow:0 0 6px #5da87d40}
+.filename{font:12px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:#b9a8bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{color:#746b81}
+button{border:0;background:none;color:#b0a0b4;display:grid;place-items:center;margin-left:auto;width:36px;height:36px;border-radius:9px;cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{background:#ffffff0b;color:#ffe0e7;outline:1px solid #e0a1b84d}
+.terminal-viewport{position:relative;overflow:hidden;flex:1;mask-image:linear-gradient(to bottom,transparent 0%,#000 11%,#000 90%,transparent)}
+pre{font:clamp(10px,2.6vw,14px)/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;position:absolute;top:0;left:0;width:100%;margin:0;padding:5px 0 15px;color:#c0b6cc;white-space:pre;will-change:transform}
+.line{display:block;padding:0 9px;white-space:pre}.line.active{background:#cfc2ff0a}
+.ln{display:inline-block;margin-right:12px;width:2.2em;text-align:right;color:#554e68;user-select:none}
+.kw{color:#d38aa9}.fn{color:#8fb5d4}.num{color:#e3a777}.str{color:#94bc9b}.cm{color:#6d6b86}
+@keyframes blink{0%,48%{opacity:1}49%,100%{opacity:0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media(min-width:650px){.gift{max-width:630px;padding-left:20px;padding-right:20px}.terminal{border-radius:18px}}
+@media(max-height:570px){.gift{grid-template-rows:45px minmax(0,1fr) 105px}.terminal-head{height:32px;flex-basis:32px}header{padding-top:3px}h1{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.ambient,.caret{animation:none}}
+
+</style>
+
+</head>
+<body>
+<main class="gift">
+  <div class="ambient" aria-hidden="true"></div>
+  <header><h1><span id="typed"></span><span class="caret" aria-hidden="true"></span></h1></header>
+  <section class="stage" aria-label="Анимированная трёхмерная роза из текстовых символов">
+    <canvas id="rose" role="img" aria-label="Красная роза медленно раскрывается и растворяется в светящихся частицах"></canvas>
+  </section>
+  <section class="terminal" aria-label="Код анимации">
+    <div class="terminal-head">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="filename">bloom.js <span class="muted">— render()</span></span>
+      <button id="replay" aria-label="Повторить анимацию" title="Повторить анимацию">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.8 10A7.5 7.5 0 1 1 6.5 17M4.8 10V3.5M4.8 10h6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="terminal-viewport" aria-hidden="true"><pre id="code"></pre></div>
+  </section>
+</main>
+<script>
+'use strict';
+const canvas=document.querySelector('#rose'), ctx=canvas.getContext('2d');
+const typed=document.querySelector('#typed'), code=document.querySelector('#code');
+const title='для тебя:', glyphs='bloom++rose*';
+const prefersReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const mix=(a,b,t)=>a+(b-a)*t;
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+const PI=Math.PI, TAU=2*PI;
+const rnd=(i)=>{const x=Math.sin(i*127.1+311.7)*43758.5453123;return x-Math.floor(x)};
+const layers=[
+ {count:3,lo:.015,hi:.23,z:.36,phase:.2},
+ {count:4,lo:.06,hi:.38,z:.29,phase:1.23},
+ {count:5,lo:.12,hi:.53,z:.19,phase:2.07},
+ {count:6,lo:.22,hi:.70,z:.085,phase:2.74},
+ {count:7,lo:.31,hi:.86,z:-.025,phase:3.42},
+ {count:8,lo:.42,hi:1.00,z:-.115,phase:4.04}
+];
+const scriptText=[
+'const layers = [3, 4, 5, 6, 7, 8];',
+'const glyphs = "bloom.♥*+:";',
+'',
+'function petal(layer, u, v, angle) {',
+'  const rim = Math.sin(Math.PI * u);',
+'  const width = Math.pow(rim, 0.6);',
+'  const curl = Math.pow(u, 5);',
+'  const r = mix(layer.lo, layer.hi, u);',
+'  const theta = angle + v * width;',
+'  const z = layer.z + rim * 0.28;',
+'  return vec3(r, theta, z - curl * 0.08);',
+'}',
+'',
+'function illuminate(normal, edge) {',
+'  const diffuse = dot(normal, light);',
+'  return shade(diffuse, edge);',
+'}',
+'',
+'function render(time) {',
+'  const open = smooth(0.5, 5, time);',
+'  for (const surface of petals) {',
+'    const projected = project(surface, open);',
+'    rasterize(projected, depthBuffer);',
+'  }',
+'  drawGlyphs(depthBuffer);',
+'}',
+'',
+'function dissolve(time) {',
+'  for (const symbol of rose) {',
+'    symbol.x += wind * time;',
+'    symbol.y += drift(time);',
+'    symbol.alpha *= fade(time);',
+'  }',
+'}',
+'',
+'// bloom, and bloom again.',
+'requestAnimationFrame(render);'
+];
+const escapeHTML=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pattern=/(\/\/.*$)|("(?:[^"\\]|\\.)*")|\b(const|let|function|return|for|of)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)(?=\()/g;
+code.innerHTML=scriptText.map((s,i)=>{
+ let html='',idx=0;
+ s.replace(pattern,(m,cm,str,kw,num,fn,offset)=>{
+ html+=escapeHTML(s.slice(idx,offset))+'<span class="'+(cm?'cm':str?'str':kw?'kw':num?'num':'fn')+'">'+escapeHTML(m)+'</span>';idx=offset+m.length;return m
+ });
+ html+=escapeHTML(s.slice(idx));
+ return '<span class="line"><span class="ln">'+(i+1)+'</span>'+html+'</span>'
+}).join('');
+const lines=[...code.children];
+let w=1,h=1,stepX=4,stepY=5,cols=1,rows=1,zbuf,shadebuf,particleList=[],oldActive=-1;
+let start=performance.now(),last=0,mesh=[],cycle=0;
+const palette=['#3c0917','#5d0c20','#7d1025','#a0142d','#c3293e','#e33f51','#f75864','#fe7c82','#ffaaa6','#ffcec0','#ffe8d8'];
+const lights=[-.44,-.61,.78];const ll=Math.hypot(...lights);lights.forEach((x,i)=>lights[i]=x/ll);
+function generateMesh(){
+ mesh=[];
+ const U=16,V=18;
+ layers.forEach((l,li)=>{
+  for(let p=0;p<l.count;p++){
+   const phi=l.phase+p*TAU/l.count+(rnd(li*89+p+4)-.5)*.15;
+   const width=(PI/l.count)*(1.34+rnd(li*117+p)*.17);
+   const vertices=[];
+   for(let j=0;j<=U;j++){const u=j/U;
+    for(let i=0;i<=V;i++){
+     const v=i/V*2-1;
+     const shape=Math.pow(Math.sin(PI*(.035+.82*u)),.63);
+     // Rounded overlapping petals with a slight swept spiral and rolled lips.
+     const theta=phi+(1-u)*.62+v*width*shape+v*v*.10;
+     const wav=.022*Math.sin(v*7+phi*2)*Math.pow(u,3);
+     const r=(mix(l.lo,l.hi,u)-.027*Math.pow(u,9)-.10*u*v*v)*(1+wav);
+     const z=l.z-.25*(1-u)+.32*Math.sin(u*PI*.53)+.10*v*v*u-.027*Math.pow(u,9)+.045*Math.sin(v*5+phi)*u*u;
+     const edge=Math.exp(-Math.pow((u-.92)/.10,2))*.33+Math.pow(Math.abs(v),8)*.15;
+     const base=(.03+.77*smooth(.15,.82,u))*(.72+.30*Math.cos(v*1.4+.5))*(.84+.16*rnd(p+li*24));
+     vertices.push({x:r*Math.cos(theta),y:r*Math.sin(theta),z,edge,base});
+    }
+   }
+   const tri=(a,b,c)=>{
+    const A=vertices[a],B=vertices[b],C=vertices[c];
+    const ux=B.x-A.x,uy=B.y-A.y,uz=B.z-A.z,vx=C.x-A.x,vy=C.y-A.y,vz=C.z-A.z;
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    const n=Math.hypot(nx,ny,nz)||1;if(nz<0){nx=-nx;ny=-ny;nz=-nz;}
+    mesh.push({a:A,b:B,c:C,nx:nx/n,ny:ny/n,nz:nz/n,edge:(A.edge+B.edge+C.edge)/3,base:(A.base+B.base+C.base)/3});
+   }
+   for(let j=0;j<U;j++)for(let i=0;i<V;i++){
+    const a=j*(V+1)+i,b=a+1,c=a+V+1,d=c+1;tri(a,c,b);tri(b,c,d);
+   }
+  }
+ });
+}
+generateMesh();
+const moteSeeds=Array.from({length:19},(_,i)=>({x:rnd(i*5+1),y:rnd(i*5+2),size:1.1+rnd(i*5+3)*3.4,phase:rnd(i*5+4)*TAU,speed:.015+rnd(i*5+5)*.04}));
+function resize(){
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2.5);w=Math.max(1,r.width);h=Math.max(1,r.height);
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const diameter=Math.min(w*.96,h*.86,550);
+ stepX=Math.max(2.6,diameter/111);stepY=stepX*1.42;
+ cols=Math.ceil(w/stepX);rows=Math.ceil(h/stepY);zbuf=new Float32Array(cols*rows);shadebuf=new Int8Array(cols*rows);
+ particleList=[];
+}
+new ResizeObserver(resize).observe(canvas);resize();
+function projectPoint(v,angle,tilt,growth,scale,cx,cy){
+ const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
+ const s=.14+.86*growth;
+ const x=(v.x*ca-v.y*sa)*s, y=(v.x*sa+v.y*ca)*s;
+ const z=v.z+(.18*(1-growth))*(1-Math.hypot(v.x,v.y));
+ const py=y*ct-z*st, pz=y*st+z*ct;
+ const p=1/(1+(.42-pz)*.10);
+ return [cx+x*scale*p/stepX,cy+py*scale*p/stepY,pz];
+}
+function fillTriangle(A,B,C,lit){
+ const xmin=Math.max(0,Math.ceil(Math.min(A[0],B[0],C[0]))),xmax=Math.min(cols-1,Math.floor(Math.max(A[0],B[0],C[0])));
+ const ymin=Math.max(0,Math.ceil(Math.min(A[1],B[1],C[1]))),ymax=Math.min(rows-1,Math.floor(Math.max(A[1],B[1],C[1])));
+ const denom=(B[1]-C[1])*(A[0]-C[0])+(C[0]-B[0])*(A[1]-C[1]);
+ if(Math.abs(denom)<.000001)return;
+ for(let y=ymin;y<=ymax;y++)for(let x=xmin;x<=xmax;x++){
+  const a=((B[1]-C[1])*(x-C[0])+(C[0]-B[0])*(y-C[1]))/denom;
+  const b=((C[1]-A[1])*(x-C[0])+(A[0]-C[0])*(y-C[1]))/denom,c=1-a-b;
+  if(a>=-0.012&&b>=-0.012&&c>=-0.012){
+   const z=a*A[2]+b*B[2]+c*C[2],i=y*cols+x;
+   if(z>zbuf[i]){zbuf[i]=z;shadebuf[i]=lit;}
+  }
+ }
+}
+function renderRose(t,freeze=false){
+ zbuf.fill(-1e6);shadebuf.fill(-1);
+ const g=smooth(.45,4.5,t);
+ const angle=t*.26+.38,tilt=.18+.12*Math.sin(t*.60);
+ const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
+ const scale=Math.min(w*.475,h*.45,270);
+ const cx=w/2/stepX,cy=h*.49/stepY;
+ for(const tr of mesh){
+  const nx=tr.nx*ca-tr.ny*sa,ny0=tr.nx*sa+tr.ny*ca,ny=ny0*ct-tr.nz*st,nz=ny0*st+tr.nz*ct;
+  const diff=clamp(nx*lights[0]+ny*lights[1]+nz*lights[2]);
+  const rim=clamp(1-Math.abs(nz));
+  const brightness=clamp(tr.base*.80+diff*.26+rim*.17+tr.edge-.15);
+  const lit=Math.round(brightness*(palette.length-1));
+  fillTriangle(projectPoint(tr.a,angle,tilt,g,scale,cx,cy),projectPoint(tr.b,angle,tilt,g,scale,cx,cy),projectPoint(tr.c,angle,tilt,g,scale,cx,cy),lit);
+ }
+ ctx.font=`${stepY*.98}px ui-monospace,SFMono-Regular,Consolas,monospace`;ctx.textBaseline='middle';ctx.textAlign='center';
+ const alpha=smooth(.25,1.35,t);
+ ctx.globalAlpha=alpha;
+ for(let i=0;i<shadebuf.length;i++){
+  if(shadebuf[i]<0)continue;
+  const x=i%cols,y=Math.floor(i/cols);
+  let b=shadebuf[i];const noise=rnd(i*3+7);b=clamp(b+(noise>.83?1:noise<.13?-1:0),0,palette.length-1);
+  ctx.fillStyle=palette[b];
+  const ch=glyphs[(i*7+Math.floor(i/cols)*3)%glyphs.length];
+  ctx.fillText(ch,x*stepX,y*stepY);
+  if(freeze)particleList.push({x:x*stepX,y:y*stepY,ch,c:palette[b],r:rnd(i+7),dx:30+rnd(i*2+89)*90,dy:(rnd(i*3+11)-.5)*75});
+ }
+ ctx.globalAlpha=1;
+}
+function dissolve(t){
+ const elapsed=t-11.5;
+ ctx.font=`${stepY*.98}px ui-monospace,SFMono-Regular,Consolas,monospace`;ctx.textBaseline='middle';ctx.textAlign='center';
+ for(const p of particleList){
+  const wait=(1-p.x/w)*1.9+p.r*.65;
+  const d=Math.max(0,elapsed-wait),alpha=clamp(1-d/1.7);
+  if(!alpha)continue;
+  ctx.globalAlpha=alpha;ctx.fillStyle=p.c;
+  ctx.fillText(p.ch,p.x+p.dx*d*d*.55,p.y+p.dy*d+Math.sin(d*5+p.r*7)*d*8);
+ }
+ ctx.globalAlpha=1;
+}
+function motes(t){
+ for(const s of moteSeeds){
+  const x=(s.x*w+Math.sin(t*.37+s.phase)*24+w)%w,y=((s.y-t*s.speed*.11+15)%1)*h;
+  const a=.17+.13*Math.sin(t*.75+s.phase);
+  const g=ctx.createRadialGradient(x,y,0,x,y,s.size*3.9);
+  g.addColorStop(0,'rgba(249,108,141,'+a+')');g.addColorStop(1,'rgba(249,108,141,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-s.size*4,y-s.size*4,s.size*8,s.size*8);
+ }
+}
+function updateCode(t){
+ const active=Math.min(lines.length-1,Math.floor(t/15.4*lines.length));
+ if(active!==oldActive){if(lines[oldActive])lines[oldActive].classList.remove('active');lines[active].classList.add('active');oldActive=active;}
+ const lineH=lines[0].offsetHeight||18,view=code.parentElement.clientHeight;
+ const offset=clamp(t/15.4,0,1)*Math.max(0,code.scrollHeight-view);
+ code.style.transform=`translateY(${-offset}px)`;
+}
+function frame(now){
+ requestAnimationFrame(frame);if(now-last<32)return;last=now;
+ let t=(now-start)/1000;
+ if(prefersReduced)t=6;
+ if(t>18.7){start=now;t=0;particleList=[];cycle++;}
+ const n=Math.min(title.length,Math.max(0,Math.floor((t-.15)/.16)));typed.textContent=title.slice(0,n);
+ ctx.clearRect(0,0,w,h);
+ motes(t);
+ const glow=ctx.createRadialGradient(w/2,h*.49,0,w/2,h*.49,Math.min(w,h)*.52);
+ glow.addColorStop(0,'rgba(193,28,56,'+(.13*smooth(.4,3.2,t)*(1-smooth(12,16,t)))+')');glow.addColorStop(1,'rgba(193,28,56,0)');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ if(t<11.5){renderRose(t);particleList=[];}
+ else if(t<16.4){if(!particleList.length){renderRose(11.5,true);ctx.clearRect(0,0,w,h);motes(t);}dissolve(t);}
+ updateCode(t);
+}
+document.querySelector('#replay').addEventListener('click',()=>{start=performance.now();particleList=[];});
+requestAnimationFrame(frame);
+// Telegram's embedded browser can use the page just like any other mobile browser.
+// No user data, login, bot token or third-party tracking is needed.
+
+</script>
+</body>
+</html>
